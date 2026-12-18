@@ -1,109 +1,115 @@
 import neostandard, { plugins } from 'neostandard'
 import tseslint from 'typescript-eslint'
+import tsParser from '@typescript-eslint/parser'
 
 export default [
-  // Cấu hình TypeScript ESLint recommended - bao gồm các rules cơ bản cho TypeScript
-  ...tseslint.configs.recommended,
-
-  // Cấu hình neostandard với TypeScript support và tự động ignore files từ .gitignore
-  ...neostandard({
-    ts: true, // Bật hỗ trợ TypeScript
+  // Global ignores. neostandard applies its own `ignores` option only to its configs, so the list lives here.
+  {
     ignores: [
-      // Build outputs
       '.next/**',
       'out/**',
       'build/**',
       'dist/**',
-
-      // Dependencies
       'node_modules/**',
-
-      // Config files
+      'storybook-static/**',
+      'playwright-report/**',
+      'test-results/**',
+      'public/**',
+      // shadcn primitives: regenerate with `pnpm dlx shadcn add <name>` rather than restyle.
+      'src/components/ui/**',
       '*.config.js',
       '*.config.ts',
       '*.config.mjs',
       'next-env.d.ts',
-
-      // Cache và temp files
-      '.turbo/**',
-      '.vercel/**',
-      '.cache/**',
-
-      // Public assets (nếu không muốn lint)
-      'public/**',
-
-      // Generated files
-      'src/components/ui/**', // Shadcn UI components
-
-      // Copied components (different code style)
-      'src/components/data-table/**',
-      'src/components/sidebar/**',
-
-      // Environment files
       '.env*',
-
-      // Git
       '.git/**'
-    ] // Tự động ignore các files/folders trong .gitignore
-  }),
+    ]
+  },
+
+  ...tseslint.configs.recommended,
+
+  ...neostandard({ ts: true }),
 
   {
     plugins: {
-      // Plugin stylistic cho các rules về code formatting
       '@stylistic': plugins['@stylistic']
     },
     rules: {
-      // Không cho phép dấu phẩy ở cuối (trailing comma)
-      // Ví dụ: { a: 1, b: 2 } ✓ | { a: 1, b: 2, } ✗
+      '@typescript-eslint/no-empty-object-type': 'off',
       'comma-dangle': ['error', 'never'],
-
-      // Tắt rule no-unused-vars của ESLint vì dùng version TypeScript bên dưới
       'no-unused-vars': 'off',
-
-      // Cảnh báo khi có biến được khai báo nhưng không sử dụng (TypeScript version)
-      // Ví dụ: const unused = 123 ⚠️
-      '@typescript-eslint/no-unused-vars': 'warn',
-
-      // Bắt buộc có khoảng trắng sau dấu ":" trong type annotation
-      // Ví dụ: const name: string ✓ | const name:string ✗
-      '@stylistic/type-annotation-spacing': 'error',
-
-      // Bắt buộc có khoảng trắng trong object curly braces
-      // Ví dụ: { a: 1 } ✓ | {a: 1} ✗
+      '@typescript-eslint/no-unused-vars': ['warn', {
+        argsIgnorePattern: '^_',
+        varsIgnorePattern: '^_',
+        caughtErrorsIgnorePattern: '^_'
+      }],
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-non-null-assertion': 'warn',
+      '@stylistic/indent': ['error', 2, { SwitchCase: 1 }],
+      '@stylistic/quotes': ['error', 'single', { avoidEscape: true, allowTemplateLiterals: 'always' }],
+      '@stylistic/semi': ['error', 'never'],
+      '@stylistic/comma-spacing': ['error', { before: false, after: true }],
+      '@stylistic/key-spacing': ['error', { beforeColon: false, afterColon: true, mode: 'strict' }],
+      '@stylistic/arrow-spacing': ['error', { before: true, after: true }],
       '@stylistic/object-curly-spacing': ['error', 'always'],
-
-      // Quy định cách viết delimiter trong type/interface
-      '@stylistic/member-delimiter-style': [
-        'error',
-        {
-          multiline: {
-            delimiter: 'none', // Không dùng dấu ; hoặc , ở cuối mỗi property (nhiều dòng)
-            requireLast: true  // Ví dụ: interface User { name: string \n age: number } ✓
-          },
-          singleline: {
-            delimiter: 'comma', // Dùng dấu phẩy khi viết 1 dòng
-            requireLast: false  // Ví dụ: interface User { name: string, age: number } ✓
-          }
-        }
+      '@stylistic/array-bracket-spacing': ['error', 'never'],
+      '@stylistic/space-before-blocks': ['error', 'always'],
+      '@stylistic/keyword-spacing': ['error', { before: true, after: true }],
+      '@stylistic/space-infix-ops': 'error',
+      '@stylistic/brace-style': ['error', '1tbs', { allowSingleLine: true }],
+      '@stylistic/member-delimiter-style': ['error', {
+        multiline: { delimiter: 'none', requireLast: true },
+        singleline: { delimiter: 'comma', requireLast: false }
+      }],
+      '@stylistic/padding-line-between-statements': ['error',
+        { blankLine: 'always', prev: '*', next: ['interface', 'type', 'function', 'class', 'export'] },
+        { blankLine: 'always', prev: ['interface', 'type', 'function', 'class'], next: '*' },
+        { blankLine: 'always', prev: 'import', next: '*' },
+        { blankLine: 'any', prev: 'import', next: 'import' },
+        { blankLine: 'always', prev: ['const', 'let', 'var'], next: '*' },
+        { blankLine: 'any', prev: ['const', 'let', 'var'], next: ['const', 'let', 'var'] }
       ],
+      '@stylistic/max-len': ['warn', {
+        code: 120,
+        tabWidth: 2,
+        ignoreUrls: true,
+        ignoreStrings: true,
+        ignoreTemplateLiterals: true,
+        ignoreRegExpLiterals: true
+      }],
+      '@stylistic/multiline-ternary': ['error', 'always-multiline'],
+      '@stylistic/operator-linebreak': ['error', 'before', {
+        overrides: { '=': 'after', '+=': 'none', '-=': 'none' }
+      }]
+    }
+  },
 
-      // Bắt buộc có dòng trống trước các declarations quan trọng
-      '@stylistic/padding-line-between-statements': [
+  {
+    files: ['src/**/*.{js,jsx,ts,tsx}'],
+    languageOptions: {
+      parser: tsParser,
+      parserOptions: { ecmaFeatures: { jsx: true } }
+    },
+    rules: {
+      // Keep forms and buttons on the shared primitives so focus, sizing and theming stay consistent.
+      'no-restricted-syntax': [
         'error',
         {
-          blankLine: 'always',
-          prev: '*', // Bất kỳ statement nào
-          next: ['enum', 'interface', 'type', 'function', 'export'] // Phải có dòng trống trước enum, interface, type, function, export
+          selector: "JSXOpeningElement[name.name='input']",
+          message: 'Use Input, Checkbox, or another component from @/components/ui instead of a raw <input>.'
         },
         {
-          blankLine: 'always',
-          prev: 'import', // Sau các import statements
-          next: 'const'   // Phải có dòng trống trước khai báo const
+          selector: "JSXOpeningElement[name.name='select']",
+          message: 'Use Select from @/components/ui instead of a raw <select>.'
+        },
+        {
+          selector: "JSXOpeningElement[name.name='textarea']",
+          message: 'Use Textarea from @/components/ui instead of a raw <textarea>.'
+        },
+        {
+          selector: "JSXOpeningElement[name.name='button']",
+          message: 'Use Button from @/components/ui instead of a raw <button>.'
         }
-        // Ví dụ:
-        // import React from 'react'
-        // [dòng trống bắt buộc]
-        // const App = () => { ... }
       ]
     }
   }

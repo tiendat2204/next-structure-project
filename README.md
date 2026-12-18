@@ -1,115 +1,146 @@
-# Next.js Structure Project
+# next-structure-project
 
-Template Next.js để clone về dùng mỗi khi cần. Bao gồm UI components, data-table, sidebar layout sẵn sàng sử dụng.
+A ready-to-code Next.js 16 starter: App Router, React 19, TypeScript 6, Tailwind CSS 4 and shadcn/ui, wired with
+TanStack Query, an axios API client, react-hook-form + zod, ESLint (neostandard), Playwright, Storybook and Docker.
+Clone it, install, and start writing features. No init step.
 
-## Tech Stack
+## Stack
 
-| Package | Version |
-|---|---|
-| Next.js | 16.2.10 |
-| React | 19.2.7 |
-| TypeScript | 6.0.3 |
-| Tailwind CSS | 4.3.2 |
-| ESLint | 9.39.4 (neostandard + @stylistic) |
+| Area | Package | Version |
+| --- | --- | --- |
+| Framework | next (App Router, Turbopack, standalone output) | 16.4.6 |
+| UI runtime | react / react-dom | 19.2.7 |
+| Language | typescript | 6.0.3 |
+| Styling | tailwindcss + @tailwindcss/postcss, tw-animate-css | 4.3 / 1.5 |
+| Components | shadcn (style `radix-lyra`), radix-ui, lucide-react | 4.24 / 1.9 / 1.94 |
+| Server state | @tanstack/react-query (+ devtools) | 5.108 |
+| Tables | @tanstack/react-table | 8.21 |
+| HTTP | axios, js-cookie | 1.22 / 3.0 |
+| Forms | react-hook-form, @hookform/resolvers, zod | 7.93 / 5.9 / 4.6 |
+| Client state | zustand | 5.1 |
+| URL state | nuqs | 2.10 |
+| UI extras | motion, sonner, next-themes | 12.43 / 2.0 / 0.4 |
+| Lint | eslint + neostandard + typescript-eslint | 10.14 / 0.14 / 8.76 |
+| E2E | @playwright/test (Chromium) | 1.66 |
+| Component workshop | storybook + @storybook/nextjs-vite | 10.6 |
+| Package manager | pnpm | 10.12 |
 
-### Core Libraries
-
-- **UI**: Radix UI, class-variance-authority, clsx, tailwind-merge, lucide-react
-- **Data Table**: @tanstack/react-table, nuqs, zod, nanoid
-- **State**: zustand, immer
-- **Animation**: motion
-- **Drag & Drop**: @dnd-kit
-- **Date**: date-fns, react-day-picker
-- **Command Palette**: cmdk
-
-## Cài đặt
+## Quick start
 
 ```sh
-pnpm install
+npx degit tiendat2204/next-structure-project my-app && cd my-app && pnpm install && cp .env.example .env.local && pnpm dev
+```
+
+Open http://localhost:3000, then http://localhost:3000/examples for the example feature.
+
+## Folder structure
+
+```
+.
+├── .storybook/                 Storybook config; preview wraps stories in the app providers
+├── public/                     Static files served from /
+├── src/
+│   ├── app/                    Routes only (App Router): layouts, pages, route handlers
+│   │   ├── api/                Route handlers (/api/health for Docker, /api/examples mock)
+│   │   ├── examples/           The example feature's page
+│   │   ├── layout.tsx          Root layout: fonts, metadata, header, providers
+│   │   └── providers.tsx       Theme, nuqs, React Query, motion, toaster
+│   ├── components/
+│   │   ├── ui/                 shadcn primitives (generated, not hand-edited)
+│   │   ├── data-table/         Generic TanStack Table wrapper
+│   │   ├── layouts/            Header and other page chrome
+│   │   └── theme/              Theme switcher
+│   ├── config/                 App-wide settings (site name, nav)
+│   ├── constants/              Cookie names, page size, API route paths
+│   ├── features/               One folder per feature: api, query, components, schemas
+│   │   └── examples/           Example feature to copy
+│   ├── hooks/                  Generic React hooks
+│   ├── lib/                    Framework-agnostic helpers
+│   │   ├── api/                axios client, interceptors, ApiError, token storage
+│   │   ├── query-client.ts     QueryClient factory (server per request, browser singleton)
+│   │   └── query-keys.ts       Query key factory per resource
+│   ├── stores/                 zustand stores for client-only UI state
+│   └── types/                  Shared types (Paginated, ProblemDetails)
+├── tests/
+│   ├── e2e/                    Playwright specs
+│   └── unit/                   node:test unit tests (run through tsx)
+├── Dockerfile                  Multi-stage build, standalone output, non-root runner, healthcheck
+└── docker-compose.yml          Local run of the production image
 ```
 
 ## Scripts
 
-```sh
-pnpm dev          # Dev server với Turbopack
-pnpm build        # ESLint + production build
-pnpm start        # Chạy production server
-pnpm lint         # ESLint check
-```
+| Script | What it does |
+| --- | --- |
+| `pnpm dev` | Dev server with Turbopack on port 3000 |
+| `pnpm build` | ESLint, then `next build` (a lint error fails the build) |
+| `pnpm start` | Serve the production build |
+| `pnpm lint` / `pnpm lint:fix` | ESLint over the repo / with autofix |
+| `pnpm typecheck` | `tsc --noEmit` |
+| `pnpm test` | Unit tests in `tests/unit` |
+| `pnpm test:e2e` / `pnpm test:e2e:ui` | Playwright (starts its own dev server on port 3101) / UI mode |
+| `pnpm storybook` / `pnpm build-storybook` | Storybook on port 6006 / static build |
 
-## Cấu trúc thư mục
+First E2E run: `pnpm exec playwright install chromium`.
 
-```
-src/
-├── app/                    # Next.js App Router
-│   ├── layout.tsx
-│   ├── page.tsx
-│   ├── globals.css
-│   └── api/hello/route.ts
-├── components/
-│   ├── ui/                 # Shadcn UI components (button, input, table, select...)
-│   ├── data-table/         # DataTable components (filter, sort, pagination, toolbar)
-│   └── sidebar/            # Sidebar layout (provider, toggle, admin-sidebar, main-sidebar)
-├── hooks/                  # Custom hooks (use-data-table, use-sidebar, use-mobile...)
-├── lib/                    # Utilities (cn, parsers, data-table helpers, format...)
-├── types/                  # TypeScript types (data-table)
-├── config/                 # App config (data-table operators, variants)
-└── constants/              # Constants (RECORD_PER_PAGE, dataTableConfig)
-```
+Docker: `docker compose up --build`, then http://localhost:3000. `NEXT_PUBLIC_*` values are baked in at build time, so
+pass them as build args (compose reads them from `.env`).
 
-## Hướng dẫn sử dụng
+## The example feature
 
-### DataTable
+`/examples` lists items with search and paging kept in the URL (nuqs), and adds items through a validated form.
 
-```tsx
-import { DataTable } from '@/components/data-table/data-table'
-import { DataTableToolbar } from '@/components/data-table/data-table-toolbar'
-import { useDataTable } from '@/hooks/use-data-table'
+- `src/features/examples/schemas.ts`: zod schemas, shared by the form and the route handler.
+- `src/features/examples/api/examples.api.ts`: service, one typed function per endpoint.
+- `src/features/examples/query/use-examples.ts`: `useExamples` (query) and `useCreateExample` (mutation that
+  invalidates the list).
+- `src/features/examples/components/`: `ExampleList` (DataTable, star toggle in a persisted zustand store) and
+  `ExampleForm` (react-hook-form + zodResolver + shadcn Field, server field errors mapped back onto the form).
+- `src/app/api/examples/route.ts` + `server/mock-store.ts`: in-memory mock API. Delete both once the feature talks to
+  a real backend.
 
-// Define columns với meta cho filter/sort
-const columns = [
-  {
-    accessorKey: 'name',
-    header: 'Tên',
-    meta: { label: 'Tên', variant: 'text' }
-  },
-  // ...
-]
+## Conventions
 
-function MyPage() {
-  const { table } = useDataTable({
-    columns,
-    pageCount: 10,
-    initialState: { sorting: [{ id: 'name', desc: false }] }
-  })
+**Code style.** neostandard: 2 spaces, single quotes, no semicolons, a space before function parentheses, no trailing
+commas, 120 columns. Raw `<input>`, `<select>`, `<textarea>` and `<button>` are lint errors in `src/`: use the
+components in `@/components/ui`. Import with the `@/` alias.
 
-  return (
-    <DataTable table={table}>
-      <DataTableToolbar table={table} />
-    </DataTable>
-  )
+**Where code goes.**
+
+- `src/app` holds routing only. A page imports from a feature and renders it.
+- A new feature gets `src/features/<name>/` with `api/`, `query/`, `components/` and `schemas.ts`. Copy `examples`.
+- Code used by two or more features moves up to `src/components`, `src/hooks` or `src/lib`.
+- Server data lives in TanStack Query. zustand is for client-only UI state; nuqs for state that belongs in the URL.
+- Add shadcn primitives with `pnpm dlx shadcn add <name>`. They land in `src/components/ui`, which lint ignores.
+
+**API client.** `src/lib/api/client.ts` exports `apiClient` (base URL from `NEXT_PUBLIC_API_BASE_URL`) and
+`createHttpClient(baseURL, { auth })` for other backends. The interceptors:
+
+- add `Authorization: Bearer <token>` from the access-token cookie;
+- on a 401, call `POST /auth/refresh` once with the refresh token (concurrent requests share one refresh), store the
+  new tokens and replay the request;
+- reject with an `ApiError` (`kind`, `status`, `problem`, `fieldErrors`) for every failure.
+
+```ts
+import { apiClient } from '@/lib/api'
+import { API_ROUTES } from '@/constants'
+import type { Paginated } from '@/types'
+
+export const ordersApi = {
+  async list (params: { page?: number }) {
+    const { data } = await apiClient.get<Paginated<Order>>(API_ROUTES.orders, { params })
+
+    return data
+  }
 }
 ```
 
-### Sidebar Layout
+Keep every endpoint path in `API_ROUTES` (`src/constants/index.ts`), and adjust the refresh route and response shape in
+`client.ts` to match your backend.
 
-```tsx
-import { SidebarProvider } from '@/components/sidebar/sidebar-provider'
-import { AdminSidebar } from '@/components/sidebar/admin-sidebar'
-import { SidebarInset } from '@/components/sidebar/sidebar-inset'
+**Environment.** `.env.example` lists every variable with placeholder values. Copy it to `.env.local`, which git
+ignores. Never commit real values.
 
-export default function Layout({ children }) {
-  return (
-    <SidebarProvider>
-      <AdminSidebar />
-      <SidebarInset>{children}</SidebarInset>
-    </SidebarProvider>
-  )
-}
-```
+## License
 
-## Notes
-
-- ESLint config: `eslint.config.mjs` (flat config với neostandard + @stylistic)
-- PostCSS config: `postcss.config.mjs` (Tailwind CSS v4)
-- Proxy: Next.js 16 dùng `proxy.ts` thay vì `middleware.ts`
+MIT

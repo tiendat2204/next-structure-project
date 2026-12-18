@@ -1,113 +1,56 @@
-import { flexRender, type Table as TanstackTable, type Row } from '@tanstack/react-table'
-import type * as React from 'react'
+'use client'
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table'
-import { getColumnPinningStyle } from '@/lib/data-table'
-import { cn } from '@/lib/utils'
-import { RECORD_PER_PAGE } from '@/constants/config'
-import { DataTablePagination } from './data-table-pagination'
+import { type ColumnDef, flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
-interface DataTableProps<TData> extends React.ComponentProps<'div'> {
-  table: TanstackTable<TData>
-  actionBar?: React.ReactNode
-  customRow?: (row: Row<TData>, children: React.ReactNode) => React.ReactNode
+interface DataTableProps<TData> {
+  columns: ColumnDef<TData>[]
+  data: TData[]
+  isLoading?: boolean
+  emptyMessage?: string
 }
 
-export function DataTable<TData> ({
-  table,
-  actionBar,
-  customRow,
-  children,
-  className,
-  ...props
-}: DataTableProps<TData>) {
+/** Thin TanStack Table wrapper over the shadcn Table. Paging and filtering stay on the server (URL state via nuqs). */
+export function DataTable<TData> ({ columns, data, isLoading, emptyMessage = 'No results.' }: DataTableProps<TData>) {
+  const table = useReactTable({ data, columns, getCoreRowModel: getCoreRowModel() })
+
   return (
-    <div
-      className={cn('flex w-full flex-col gap-2.5 overflow-auto', className)}
-      {...props}
-    >
-      {children}
-      <div className='overflow-hidden rounded-none border'>
-        <Table className='bg-table'>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    colSpan={header.colSpan}
-                    style={{
-                      ...getColumnPinningStyle({ column: header.column, isHeader: true })
-                    }}
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                        header.column.columnDef.header,
-                        header.getContext()
-                      )}
-                  </TableHead>
+    <Table>
+      <TableHeader>
+        {table.getHeaderGroups().map(group => (
+          <TableRow key={group.id}>
+            {group.headers.map(header => (
+              <TableHead key={header.id}>
+                {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+              </TableHead>
+            ))}
+          </TableRow>
+        ))}
+      </TableHeader>
+      <TableBody>
+        {isLoading
+          ? Array.from({ length: 3 }, (_, index) => (
+            <TableRow key={index}>
+              <TableCell colSpan={columns.length}><Skeleton className='h-5 w-full' /></TableCell>
+            </TableRow>
+          ))
+          : table.getRowModel().rows.length > 0
+            ? table.getRowModel().rows.map(row => (
+              <TableRow key={row.id}>
+                {row.getVisibleCells().map(cell => (
+                  <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
                 ))}
               </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length
-              ? (
-                table.getRowModel().rows.map((row) => {
-                  const rowContent = (
-                    <TableRow
-                      key={row.id}
-                      data-state={row.getIsSelected() && 'selected'}
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell
-                          key={cell.id}
-                          style={{
-                            ...getColumnPinningStyle({ column: cell.column })
-                          }}
-                        >
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext()
-                          )}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  )
-
-                  return customRow ? customRow(row, rowContent) : rowContent
-                })
-              )
-              : (
-                <TableRow>
-                  <TableCell
-                    colSpan={table.getAllColumns().length}
-                    className='h-24 text-center'
-                  >
-                    No results.
-                  </TableCell>
-                </TableRow>
-              )}
-          </TableBody>
-        </Table>
-      </div>
-      <div className='flex flex-col gap-2.5'>
-        <DataTablePagination
-          table={table}
-          pageSizeOptions={RECORD_PER_PAGE}
-        />
-        {actionBar
-          && table.getFilteredSelectedRowModel().rows.length > 0
-          && actionBar}
-      </div>
-    </div>
+            ))
+            : (
+              <TableRow>
+                <TableCell colSpan={columns.length} className='h-24 text-center text-muted-foreground'>
+                  {emptyMessage}
+                </TableCell>
+              </TableRow>
+            )}
+      </TableBody>
+    </Table>
   )
 }

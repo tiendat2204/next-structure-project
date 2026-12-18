@@ -1,0 +1,49 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Build outputs
+.next
+out
+dist
+
+# Source control and editors
+.git
+.gitignore
+.vscode
+.idea
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Docker files (avoid recursive copy)
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Docs
+*.md
+!README.md
+
+# CI/CD
+.github
+
+# Secrets: NEXT_PUBLIC_* values come in as --build-arg, never from a copied .env
+.env
+.env.*
+!.env.example
+
+# Tests, reports and tooling the image does not run
+tests
+playwright-report
+test-results
+coverage
+storybook-static
+.storybook
+**/*.stories.tsx
